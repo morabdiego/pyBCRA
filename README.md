@@ -6,94 +6,82 @@
 </p>
 
 [![PyPI version](https://img.shields.io/pypi/v/pyBCRAdata.svg?logo=pypi&logoColor=white)](https://badge.fury.io/py/pyBCRAdata)
-[![Python 3.7+](https://img.shields.io/badge/python-3.7+-blue.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg?logo=creative-commons&logoColor=white)](http://creativecommons.org/licenses/by-nc/4.0/)
 [![pandas](https://img.shields.io/badge/pandas-dependency-brightgreen.svg?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 [![requests](https://img.shields.io/badge/requests-dependency-blue.svg?logo=python&logoColor=white)](https://docs.python-requests.org/)
-[![Argentina](https://img.shields.io/badge/Country-Argentina-blue.svg?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNTAwIj48cGF0aCBmaWxsPSIjNzRBQ0RGIiBkPSJNMCAwaDgwMHY1MDBIMHoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAxNjdoODAwdjE2NkgweiIvPjxjaXJjbGUgZmlsbD0iI0ZDRDExNiIgY3g9IjQwMCIgY3k9IjI1MCIgcj0iNTgiLz48L3N2Zz4=)](https://www.bcra.gob.ar/)
+[![Argentina](https://img.shields.io/badge/Country-Argentina-blue.svg)](https://www.bcra.gob.ar/)
 [![Documentation](https://img.shields.io/badge/docs-GitHub-yellow.svg?logo=github&logoColor=white)](https://github.com/morabdiego/pyBCRA/tree/main/docs)
 
-Cliente Python para acceder a estadísticas monetarias, datos de tipo de cambio e información de deudores publicados por el Banco Central de la República Argentina (BCRA).
-Diseñado para economistas, analistas y desarrolladores que trabajan con datos macroeconómicos.
+Cliente Python para acceder a las APIs públicas del Banco Central de la República Argentina (BCRA): **Estadísticas Monetarias (v4.0)**, **Estadísticas Cambiarias**, **Central de Deudores**, **Cheques Denunciados** y **Régimen de Transparencia**.
+Diseñado para economistas, analistas y desarrolladores que trabajan con datos macroeconómicos y financieros.
 
 📍 **Repositorio GitHub**: [https://github.com/morabdiego/pyBCRA](https://github.com/morabdiego/pyBCRA)
 
-## 🛆 Instalación
+## 📦 Instalación
 
 ```bash
 pip install pyBCRAdata
 ```
 
-Requiere **Python 3.7+**, **requests** y **pandas**. Ver [documentación de instalación](https://github.com/morabdiego/pyBCRA/blob/main/docs/installation/installation.md) para más detalles.
+Requiere **Python 3.9+**, **requests** y **pandas**. Ver [documentación de instalación](https://github.com/morabdiego/pyBCRA/blob/main/docs/installation/installation.md) para más detalles.
 
 ## 📊 Ejemplo Rápido
 
 ```python
-from pyBCRAdata import monetary, currency, checks, debtors
+from pyBCRAdata import monetary, currency, checks, debtors, transparency
 
-# Obtener variables monetarias
-variables = monetary.variables()
+# Estadísticas Monetarias v4.0
+variables = monetary.variables(categoria="Principales Variables")
+reservas = monetary.series(id_variable=1, desde="2025-01-01")
+metodologia = monetary.methodology(id_variable=1)
 
-# Obtener cotización por fecha de todas las divisas
-cotizacion = currency.rates(fecha="2024-01-01")
+# Estadísticas Cambiarias
+cotizacion = currency.rates(fecha="2024-01-15")
 
-# Obtener entidades bancarias
+# Cheques y Central de Deudores
 bancos = checks.banks()
+deudas = debtors.debtors(identificacion="20123456789")
 
-# Consultar deudores
-deudas = debtors.debtors(identificacion="12345678")
+# Régimen de Transparencia
+plazos_fijos = transparency.fixed_terms(codigoEntidad=11)
+tarjetas = transparency.credit_cards()
 ```
 
-O usando el cliente completo:
+O usando el cliente configurable:
 
 ```python
 from pyBCRAdata import BCRAclient
 
-# Inicializar cliente
-client = BCRAclient()
+client = BCRAclient(timeout=30.0)
 
-# Obtener tasa de política monetaria
-df = client.monetary.series(
-    id_variable="6",  # Tasa de Política Monetaria (en % n.a.)
-    desde="2024-01-01",
-    hasta="2024-03-21"
-)
+# Obtener serie histórica (v4.0)
+df = client.monetary.series(id_variable=1, desde="2025-01-01", hasta="2025-03-31")
 print(df.head())
 
-# Obtener cotización histórica del dólar
-usd = client.currency.series(
-    moneda="USD",
-    fechadesde="2024-01-01",
-    fechahasta="2024-03-21"
-)
-print(usd.head())
+# Comparar tasas de plazos fijos por entidad
+pf = client.transparency.fixed_terms(codigoEntidad=11)
+print(pf.head())
 ```
 
 ## 📚 Documentación
 
-La documentación completa está disponible en la carpeta [docs](https://github.com/morabdiego/pyBCRA/tree/main/docs/):
+La documentación completa está disponible en la carpeta [docs](https://github.com/morabdiego/pyBCRA/tree/main/docs/) (en español e inglés):
 
-- **[Documentación de Instalación](https://github.com/morabdiego/pyBCRA/tree/main/docs/installation/installation.md)** - Instrucciones para la instalación
-- **[Referencia de API](https://github.com/morabdiego/pyBCRA/tree/main/docs/api/)** - Información detallada sobre cada método
+- **[Documentación de Instalación](https://github.com/morabdiego/pyBCRA/blob/main/docs/installation/installation.md)**
+- **[Referencia de API](https://github.com/morabdiego/pyBCRA/tree/main/docs/api/)**
 
-> **Nota**: Toda la documentación está disponible en español e inglés. Cada archivo incluye ambos idiomas con una separación clara.
+### Áreas de datos cubiertas
 
-### Principales áreas de datos
-
-- **[Estadísticas Monetarias](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/monetary.md)** - Variables monetarias y series históricas
-- **[Estadísticas Cambiarias](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/currency.md)** - Monedas, cotizaciones y series históricas
-- **[Central de Deudores](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/debts.md)** - Deudores, historial y cheques rechazados
-- **[Cheques Denunciados](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/checks.md)** - Bancos y cheques denunciados
+- **[Estadísticas Monetarias v4.0](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/monetary.md)** — Catálogo con filtros, series históricas y metodologías
+- **[Régimen de Transparencia](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/transparency.md)** — Cajas de ahorro, paquetes, plazos fijos, préstamos y tarjetas de crédito
+- **[Estadísticas Cambiarias](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/currency.md)** — Divisas, cotizaciones diarias y series históricas
+- **[Central de Deudores](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/debtors.md)** — Deudas actuales, historial y cheques rechazados
+- **[Cheques Denunciados](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/checks.md)** — Entidades bancarias y cheques denunciados
 
 ## 🔑 Acceso a la API
 
-Este cliente interactúa con las APIs públicas del BCRA disponibles en el [Catálogo de APIs del BCRA](https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp).
-
-No se requiere token de autenticación, pero tenga en cuenta que:
-- El BCRA puede implementar limitaciones de tasa basadas en dirección IP
-- Considere implementar caché para datos de acceso frecuente
-
-Para información detallada sobre manejo de errores, respuestas del servidor y avisos legales, consulte directamente la página del [Catálogo de APIs del BCRA](https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp). Este proyecto es únicamente un cliente para facilitar el acceso a los datos y toda responsabilidad legal corresponde al BCRA como proveedor de la API.
+Este cliente interactúa con las APIs públicas del BCRA documentadas en [APIs del Banco Central](https://www.bcra.gob.ar/apis-banco-central/). No requiere token de autenticación.
 
 ## 👋 Acerca de
 
@@ -108,95 +96,83 @@ Creado por Diego Mora — Economista y Desarrollador Python.
 Este proyecto está licenciado bajo [Creative Commons Attribution-NonCommercial 4.0 International License](http://creativecommons.org/licenses/by-nc/4.0/).
 
 ---
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/morabdiego/pyBCRA/main/assets/logo.png">
     <img alt="pyBCRA Logo" src="https://raw.githubusercontent.com/morabdiego/pyBCRA/main/assets/logo_hc.png">
-  </pic
+  </picture>
+</p>
 
-
-
-Python client to access monetary statistics, exchange rate data, and debtor information published by the Central Bank of the Argentine Republic (BCRA).
-Designed for economists, analysts, and developers working with macroeconomic data.
+Python client to access the public APIs of the Central Bank of the Argentine Republic (BCRA): **Monetary Statistics (v4.0)**, **Exchange Rate Statistics**, **Debtors Central**, **Reported Checks**, and **Transparency Regime**.
+Designed for economists, analysts, and developers working with macroeconomic and financial data.
 
 📍 **GitHub Repository**: [https://github.com/morabdiego/pyBCRA](https://github.com/morabdiego/pyBCRA)
 
-## 🛆 Installation
+## 📦 Installation
 
 ```bash
 pip install pyBCRAdata
 ```
 
-Requires **Python 3.7+**, **requests**, and **pandas**. See [installation documentation](https://github.com/morabdiego/pyBCRA/blob/main/docs/installation/installation.md) for more details.
+Requires **Python 3.9+**, **requests**, and **pandas**. See [installation documentation](https://github.com/morabdiego/pyBCRA/blob/main/docs/installation/installation.md) for more details.
 
 ## 📊 Quick Example
 
 ```python
-from pyBCRAdata import monetary, currency, checks, debtors
+from pyBCRAdata import monetary, currency, checks, debtors, transparency
 
-# Get monetary variables
-variables = monetary.variables()
+# Monetary Statistics v4.0
+variables = monetary.variables(categoria="Principales Variables")
+reserves = monetary.series(id_variable=1, desde="2025-01-01")
+methodology = monetary.methodology(id_variable=1)
 
-# Get USD exchange rate
-cotizacion = currency.rates(fecha="2024-01-01")
+# Exchange Rate Statistics
+rates = currency.rates(fecha="2024-01-15")
 
-# Get bank entities
-bancos = checks.banks()
+# Checks and Debtors Central
+banks = checks.banks()
+debts = debtors.debtors(identificacion="20123456789")
 
-# Query debtors
-deudas = debtors.debtors(identificacion="12345678")
+# Transparency Regime
+fixed_terms = transparency.fixed_terms(codigoEntidad=11)
+credit_cards = transparency.credit_cards()
 ```
 
-Or using the complete client:
+Or using the configurable client:
 
 ```python
 from pyBCRAdata import BCRAclient
 
-# Initialize client
-client = BCRAclient()
+client = BCRAclient(timeout=30.0)
 
-# Get monetary policy rate
-df = client.monetary.series(
-    id_variable="6",  # Monetary Policy Rate (in % p.a.)
-    desde="2024-01-01",
-    hasta="2024-03-21"
-)
+# Fetch historical monetary series (v4.0)
+df = client.monetary.series(id_variable=1, desde="2025-01-01", hasta="2025-03-31")
 print(df.head())
 
-# Get historical USD exchange rate
-usd = client.currency.series(
-    moneda="USD",
-    fechadesde="2024-01-01",
-    fechahasta="2024-03-21"
-)
-print(usd.head())
+# Compare fixed-term deposit rates by bank entity
+pf = client.transparency.fixed_terms(codigoEntidad=11)
+print(pf.head())
 ```
 
 ## 📚 Documentation
 
-Complete documentation is available in the [docs](https://github.com/morabdiego/pyBCRA/tree/main/docs/) folder:
+Complete documentation is available in [docs](https://github.com/morabdiego/pyBCRA/tree/main/docs/) (in both Spanish and English):
 
-- **[Installation Documentation](https://github.com/morabdiego/pyBCRA/tree/main/docs/installation/)** - Installation instructions
-- **[API Reference](https://github.com/morabdiego/pyBCRA/tree/main/docs/api/)** - Detailed information about each method
+- **[Installation Documentation](https://github.com/morabdiego/pyBCRA/blob/main/docs/installation/installation.md)**
+- **[API Reference](https://github.com/morabdiego/pyBCRA/tree/main/docs/api/)**
 
-> **Note**: All documentation is available in both Spanish and English. Each file includes both languages with clear separation.
+### Covered Data Areas
 
-### Main Data Areas
-
-- **[Monetary Statistics](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/monetary.md)** - Monetary variables and historical series
-- **[Exchange Rate Statistics](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/currency.md)** - Currencies, exchange rates and historical series
-- **[Debtors Central](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/debts.md)** - Debtors, history and rejected checks
-- **[Reported Checks](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/checks.md)** - Banks and reported checks
+- **[Monetary Statistics v4.0](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/monetary.md)** — Filtered catalog, historical series, and methodologies
+- **[Transparency Regime](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/transparency.md)** — Savings accounts, product packages, fixed terms, loans, and credit cards
+- **[Exchange Rate Statistics](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/currency.md)** — Currencies, daily exchange rates, and historical series
+- **[Debtors Central](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/debtors.md)** — Current debts, history, and rejected checks
+- **[Reported Checks](https://github.com/morabdiego/pyBCRA/blob/main/docs/api/checks.md)** — Banking entities and reported checks
 
 ## 🔑 API Access
 
-This client interacts with the public BCRA APIs available in the [BCRA API Catalog](https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp).
-
-No authentication token is required, but please note that:
-- The BCRA may implement rate limitations based on IP address
-- Consider implementing caching for frequently accessed data
-
-For detailed information on error handling, server responses, and legal notices, please refer directly to the [BCRA API Catalog](https://www.bcra.gob.ar/BCRAyVos/catalogo-de-APIs-banco-central.asp) page. This project is solely a client to facilitate data access, and all legal responsibility belongs to the BCRA as the API provider.
+This client interacts with the public BCRA APIs documented at [BCRA APIs](https://www.bcra.gob.ar/apis-banco-central/). No authentication token is required.
 
 ## 👋 About
 

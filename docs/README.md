@@ -14,7 +14,8 @@ La documentación está organizada en las siguientes secciones:
 - Solución de problemas comunes
 
 ### 🔧 Referencia de API
-- **[Estadísticas Monetarias](api/monetary.md)** - Documentación de las funciones relacionadas con variables monetarias
+- **[Estadísticas Monetarias v4.0](api/monetary.md)** - Documentación de las funciones relacionadas con variables monetarias y metodologías
+- **[Régimen de Transparencia](api/transparency.md)** - Documentación de productos financieros, tasas y comisiones bancarias
 - **[Estadísticas Cambiarias](api/currency.md)** - Documentación de las funciones relacionadas con tipos de cambio
 - **[Central de Deudores](api/debtors.md)** - Documentación de las funciones para consultar deudores
 - **[Cheques Denunciados](api/checks.md)** - Documentación de las funciones para consultar cheques
@@ -49,7 +50,8 @@ The documentation is organized into the following sections:
 - Troubleshooting common issues
 
 ### 🔧 API Reference
-- **[Monetary Statistics](api/monetary.md)** - Documentation for monetary variables related functions
+- **[Monetary Statistics v4.0](api/monetary.md)** - Documentation for monetary variables, historical series, and methodologies
+- **[Transparency Regime](api/transparency.md)** - Documentation for financial products, rates, and bank fees
 - **[Exchange Rate Statistics](api/currency.md)** - Documentation for exchange rate related functions
 - **[Debtors Central](api/debtors.md)** - Documentation for debtor query functions
 - **[Reported Checks](api/checks.md)** - Documentation for check query functions

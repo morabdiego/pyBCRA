@@ -17,19 +17,22 @@ El paquete puede ser utilizado de dos formas:
 ### 1. Usando instancias preconfiguradas
 
 ```python
-from pyBCRAdata import monetary, currency, checks, debtors
+from pyBCRAdata import monetary, currency, checks, debtors, transparency
 
-# Obtener variables monetarias
+# Obtener variables monetarias (v4.0)
 monetary.variables()
 
 # Obtener cotizaciones de monedas
-currency.rates(fecha="2024-01-01")
+currency.rates(fecha="2024-01-15")
 
 # Obtener entidades bancarias
 checks.banks()
 
 # Consultar deudores
-debtors.debtors(identificacion="12345678")
+debtors.debtors(identificacion="20123456789")
+
+# Consultar plazos fijos (Régimen de Transparencia)
+transparency.fixed_terms(codigoEntidad=11)
 ```
 
 ### 2. Usando el cliente completo
@@ -55,10 +58,11 @@ client.debtors.debtors(identificacion="12345678")
 
 El paquete proporciona acceso a las siguientes APIs:
 
-- [Monetary API](monetary.md): Datos monetarios y financieros
+- [Monetary API (v4.0)](monetary.md): Datos monetarios, series históricas y metodologías
+- [Transparency API](transparency.md): Régimen de Transparencia (cajas de ahorro, plazos fijos, préstamos, tarjetas)
 - [Currency API](currency.md): Cotizaciones y tipos de cambio
 - [Checks API](checks.md): Información sobre cheques y entidades bancarias
-- [Debtors API](debts.md): Consulta de deudores y cheques rechazados
+- [Debtors API](debtors.md): Consulta de deudores y cheques rechazados
 
 ## Parámetros Comunes
 
@@ -130,10 +134,11 @@ client.debtors.debtors(identificacion="12345678")
 
 The package provides access to the following APIs:
 
-- [Monetary API](monetary.md): Monetary and financial data
+- [Monetary API (v4.0)](monetary.md): Monetary variables, historical series, and methodologies
+- [Transparency API](transparency.md): Transparency Regime (savings accounts, fixed terms, loans, credit cards)
 - [Currency API](currency.md): Currency quotations and exchange rates
 - [Checks API](checks.md): Information on checks and banking entities
-- [Debtors API](debts.md): Debtors and rejected checks queries
+- [Debtors API](debtors.md): Debtors and rejected checks queries
 
 ## Common Parameters
 
