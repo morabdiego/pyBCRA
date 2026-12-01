@@ -1,68 +1,91 @@
-from typing import Optional
+from typing import Any, Dict, Optional, Tuple, Type, Union
 import warnings
-import requests
-from .settings import APISettings, ERROR_MESSAGES
-from .connector import APIConnector
-from .base_api import create_api_class
 
-MonetaryAPI = create_api_class('MonetaryAPI', APISettings.API_CONFIG['monetary'])
-CurrencyAPI = create_api_class('CurrencyAPI', APISettings.API_CONFIG['currency'])
-ChecksAPI = create_api_class('ChecksAPI', APISettings.API_CONFIG['checks'])
-DebtorsAPI = create_api_class('DebtorsAPI', APISettings.API_CONFIG['debtors'])
+import pandas as pd
+import urllib3
+
+from .connector import APIConnector, build_url
+from .endpoints import APIS, BASE_URL, COMMON_PARAMS, EndpointConfig
+
+APIResult = Union[str, pd.DataFrame, Dict[str, Any], Tuple[int, Any]]
+
+
+class BaseAPI:
+    """Base class for BCRA API groups."""
+
+    _endpoints: Dict[str, EndpointConfig] = {}
+
+    def __init__(self, connector: APIConnector):
+        self.api_connector = connector
+
+    def _call(self, method_name: str, **kwargs: Any) -> APIResult:
+        config = self._endpoints[method_name]
+
+        if missing := config.path_params - kwargs.keys():
+            raise ValueError(f"Faltan argumentos requeridos: {', '.join(sorted(missing))}")
+
+        allowed = config.all_api_params | COMMON_PARAMS
+        if invalid := set(kwargs) - allowed:
+            raise ValueError(
+                f"Parámetros inválidos: {', '.join(sorted(invalid))}. "
+                f"Permitidos: {', '.join(sorted(allowed))}."
+            )
+
+        api_params = {k: v for k, v in kwargs.items() if k in config.all_api_params}
+        url = build_url(self.api_connector.base_url, config, api_params)
+
+        if kwargs.get("debug", False):
+            return url
+        if kwargs.get("json", False):
+            return self.api_connector.connect_to_api(url)
+        return self.api_connector.fetch_data(
+            url, explode=config.explode, strip_prefix=config.strip_prefix
+        )
+
+
+def create_api_class(name: str, endpoints: Dict[str, EndpointConfig]) -> Type[BaseAPI]:
+    attrs: Dict[str, Any] = {"_endpoints": endpoints}
+    for method_name, config in endpoints.items():
+        def _make_method(m_name: str, doc: str):
+            def method(self: BaseAPI, **kwargs: Any) -> APIResult:
+                return self._call(m_name, **kwargs)
+            method.__name__ = m_name
+            method.__doc__ = doc
+            return method
+        attrs[method_name] = _make_method(method_name, config.doc)
+    return type(name, (BaseAPI,), attrs)
+
+
+MonetaryAPI = create_api_class("MonetaryAPI", APIS["monetary"])
+CurrencyAPI = create_api_class("CurrencyAPI", APIS["currency"])
+ChecksAPI = create_api_class("ChecksAPI", APIS["checks"])
+DebtorsAPI = create_api_class("DebtorsAPI", APIS["debtors"])
+TransparencyAPI = create_api_class("TransparencyAPI", APIS["transparency"])
+
 
 class BCRAclient:
-    """
-    Cliente principal para acceder a los datos de la API del BCRA.
+    """Cliente principal para las APIs públicas del Banco Central (BCRA)."""
 
-    Esta clase es la interfaz principal de la biblioteca y expone todas
-    las APIs específicas de manera organizada, maneja la configuración
-    de conexión y seguridad, y proporciona una interfaz simple y consistente.
-
-    Attributes
-    ----------
-    monetary : MonetaryAPI
-        API para variables monetarias
-    currency : CurrencyAPI
-        API para cotizaciones
-    checks : ChecksAPI
-        API para cheques
-    debtors : DebtorsAPI
-        API para deudores
-    """
-
-    def __init__(self, base_url: str = APISettings.BASE_URL,
-                cert_path: Optional[str] = None, verify_ssl: bool = True):
-        """
-        Inicializa el cliente con la configuración de conexión.
-
-        Parameters
-        ----------
-        base_url : str, optional
-            URL base de la API del BCRA. Por defecto usa APISettings.BASE_URL
-        cert_path : str, optional
-            Ruta al certificado SSL para autenticación. Si es None y
-            verify_ssl=True, usa APISettings.CERT_PATH. Si verify_ssl=False,
-            se ignora
-        verify_ssl : bool, default=True
-            Si se debe verificar el certificado SSL. Si es False, deshabilita
-            las advertencias SSL (no recomendado para producción)
-
-        Notes
-        -----
-        Si verify_ssl se establece en False, se mostrará una advertencia sobre
-        los riesgos de seguridad asociados.
-        """
-
+    def __init__(
+        self,
+        base_url: str = BASE_URL,
+        cert_path: Optional[str] = None,
+        verify_ssl: bool = True,
+        timeout: float = 30.0,
+    ):
         if not verify_ssl:
-            warnings.warn(ERROR_MESSAGES['ssl_disabled'], UserWarning)
-            requests.packages.urllib3.disable_warnings()
+            warnings.warn(
+                "Verificación SSL desactivada - no recomendado para producción",
+                UserWarning,
+                stacklevel=2,
+            )
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-        connector = APIConnector(
-            base_url=base_url,
-            cert_path=cert_path or (APISettings.CERT_PATH if verify_ssl else False)
-        )
+        verify: Union[bool, str] = cert_path if cert_path else verify_ssl
+        connector = APIConnector(base_url=base_url, verify=verify, timeout=timeout)
 
         self.monetary = MonetaryAPI(connector)
         self.currency = CurrencyAPI(connector)
         self.checks = ChecksAPI(connector)
         self.debtors = DebtorsAPI(connector)
+        self.transparency = TransparencyAPI(connector)
