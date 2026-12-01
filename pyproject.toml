@@ -1,42 +1,41 @@
 [build-system]
-requires = ["setuptools>=45", "wheel"]
+requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyBCRAdata"
-version = "0.4.4"
+version = "1.0.0"
 authors = [
     { name = "Diego Mora", email = "morabdiego@gmail.com" },
 ]
-description = "Cliente Python para acceder a estadísticas monetarias, datos de tipo de cambio e información de deudores del Banco Central de la República Argentina (BCRA)"
+description = "Cliente Python para las APIs públicas del BCRA: Estadísticas Monetarias v4.0, Régimen de Transparencia, Cambiarias, Cheques y Central de Deudores"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Financial and Insurance Industry",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Office/Business :: Financial",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 license = "LicenseRef-NonCommercial-1.0"
 dependencies = [
-    "pandas>=1.0.0",
+    "pandas>=1.5.0",
     "requests>=2.25.0",
-    "typing-extensions>=4.0.0",
-    "pydantic>=2.0.0",  # Added for schema validation
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
     "pytest-cov",
-    "build"
+    "build",
 ]
 
 [project.urls]
@@ -47,19 +46,10 @@ dev = [
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-packages = [
-    "pyBCRAdata"
-]
-
-[tool.setuptools.package-data]
-"pyBCRAdata" = [
-    "cert/*.pem",
-    "py.typed",
-    "api_docs.json",
-    "assets/*"
-]
+packages = ["pyBCRAdata"]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
 python_files = ["test_*.py"]
-addopts = "-v --cov=pyBCRAdata --cov-report=term-missing"
+markers = ["integration: tests that hit the live BCRA API"]
+addopts = "-v -m 'not integration' --cov=pyBCRAdata --cov-report=term-missing"
